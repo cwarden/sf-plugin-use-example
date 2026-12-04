@@ -1,0 +1,4 @@
+<apex:page controller="AccountSearchController" action="{!logVisit}">
+    <h1>Results for {!$CurrentPage.parameters.q}</h1>
+    <apex:outputText value="{!summary}" escape="false" />
+</apex:page>

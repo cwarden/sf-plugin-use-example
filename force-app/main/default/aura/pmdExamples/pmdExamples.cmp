@@ -1,0 +1,5 @@
+<aura:component>
+    <aura:attribute name="summary" type="String" />
+    <aura:unescapedHtml value="{!v.summary}" />
+    <ui:button label="Refresh" press="{!c.refresh}" />
+</aura:component>

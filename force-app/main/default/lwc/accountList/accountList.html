@@ -1,0 +1,7 @@
+<template>
+    <template lwc:if={hasAccounts}>
+        <template for:each={accounts.data} for:item="acct">
+            <p key={acct.Id}>{acct.Name}</p>
+        </template>
+    </template>
+</template>
