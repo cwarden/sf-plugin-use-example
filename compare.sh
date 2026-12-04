@@ -5,10 +5,11 @@
 #
 # Usage: ./compare.sh [rule selector...]
 #
-# The default selectors name the engines that both implementations have, and
-# the ESLint rules that the port implements: "eslint" alone would also select
-# the ESLint rules that only sf has.  Set SF and FORCE to choose the commands,
-# e.g. FORCE="./force --sf".
+# The default selectors name the engines that both implementations have, the
+# ESLint rules that the port implements ("eslint" alone would also select the
+# ESLint rules that only sf has), and the custom PMD rules of
+# rulesets/apex-dates.xml.  Set SF and FORCE to choose the commands, e.g.
+# FORCE="./force --sf".
 
 set -u
 
@@ -23,7 +24,8 @@ else
 	selectors=(regex retire-js flow sfge uibundle
 		no-compare-neg-zero no-debugger no-dupe-else-if no-dupe-keys no-empty
 		no-lonely-if no-undef use-isnan @lwc/lwc/no-api-reassignments
-		@lwc/lwc/no-document-query @lwc/lwc/no-inner-html)
+		@lwc/lwc/no-document-query @lwc/lwc/no-inner-html
+		pmd:ApexDates)
 fi
 # Only the project source is analyzed, so that the results folder is not.
 selector_flags=(--workspace force-app)

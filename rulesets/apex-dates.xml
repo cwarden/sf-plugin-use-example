@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Apex Dates"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+	<description>Rules for mistakes with Date, Datetime and Time values in Apex.</description>
+
+	<rule name="WeekYearInDateFormat"
+		language="apex"
+		message="The date format ''{0}'' has Y, the week year, which is not the calendar year on some days around January 1. Use y for the calendar year."
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+		externalInfoUrl="https://docs.oracle.com/javase/8/docs/api/java/text/SimpleDateFormat.html">
+		<description>
+			Reports a date format with the letter Y that is passed to the format or formatGmt method of a Datetime.
+			Y is the week year, the year of the week that the date is in: 2024-12-31 formatted with YYYY-MM-dd
+			gives 2025-12-31. Use y for the calendar year.
+			The format is checked when it is a string literal, or a variable or field that the same file sets to a
+			string literal. Text in single quotes is not checked.
+		</description>
+		<priority>1</priority>
+		<properties>
+			<property name="xpath">
+				<value><![CDATA[
+(: The first argument of format or formatGmt, except String.format :)
+//MethodCallExpression
+	[lower-case(@MethodName) = ('format', 'formatgmt')]
+	[not(lower-case(@FullMethodName) = ('string.format', 'system.string.format'))]
+	(: with a receiver other than this or super :)
+	[ReferenceExpression[@Image != '' or *[not(self::ThisVariableExpression or self::SuperVariableExpression)]]]
+	/*[2]/(
+		self::LiteralExpression
+		(: or the literals that a variable or field of that name is set to in this file :)
+		| self::VariableExpression/(
+			let $name := lower-case(@Image) return
+				//(VariableDeclaration | FieldDeclaration)[lower-case(@Image) = $name]/*[1][self::LiteralExpression]
+				| //AssignmentExpression[@Op = '='][*[1][self::VariableExpression][lower-case(@Image) = $name]]/*[2][self::LiteralExpression]
+		)
+	)
+	[@LiteralType = 'STRING']
+	(: Outside single quotes, the text has a Y and no letter that is not a pattern letter of SimpleDateFormat :)
+	[
+		let $unquoted := replace(@Image, "'[^']*'", '') return
+			contains($unquoted, 'Y')
+			and not(matches(translate($unquoted, 'GyYMLwWDdFEuaHkKhmsSzZX', ''), '[A-Za-z]'))
+	]
+]]></value>
+			</property>
+		</properties>
+	</rule>
+
+	<rule name="UnusedDateMethodResult"
+		language="apex"
+		message="The result of {0} is not used. {0} returns a new value and leaves the Date, Datetime or Time it is called on unchanged."
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+		externalInfoUrl="https://developer.salesforce.com/docs/atlas.en-us.apexref.meta/apexref/apex_methods_system_date.htm">
+		<description>
+			Reports a call to addDays, addMonths, addYears, addHours, addMinutes, addSeconds, addMilliseconds,
+			toStartOfMonth or toStartOfWeek whose result is not used. Date, Datetime and Time values cannot be
+			changed: these methods return a new value, and the value they are called on stays as it was.
+			Assign the result, for example d = d.addDays(1).
+			A call on a variable, parameter or field that the same file declares with another type is not reported.
+		</description>
+		<priority>1</priority>
+		<properties>
+			<property name="xpath">
+				<value><![CDATA[
+(: A call that is a statement, or the initialization or update of a for loop :)
+(//ExpressionStatement | //ForLoopStatement | //ForLoopStatement/Expression)/MethodCallExpression
+	[
+		@InputParametersSize = 1 and lower-case(@MethodName) = ('adddays', 'addmonths', 'addyears', 'addhours',
+			'addminutes', 'addseconds', 'addmilliseconds')
+		or @InputParametersSize = 0 and lower-case(@MethodName) = ('tostartofmonth', 'tostartofweek')
+	]
+	(: with a receiver other than this or super :)
+	[ReferenceExpression[@Image != '' or *[not(self::ThisVariableExpression or self::SuperVariableExpression)]]]
+	(: Not reported: the receiver is one name that this file declares, and never as a Date, Datetime or Time :)
+	[
+		let $name := lower-case(ReferenceExpression/@Image),
+			$declarations := (//VariableDeclaration | //Parameter | //Field)[lower-case(@Image) = $name]
+		return
+			not(lower-case(@FullMethodName) = concat($name, '.', lower-case(@MethodName)))
+			or empty($declarations)
+			or exists($declarations[lower-case(@Type) = ('date', 'datetime', 'time', 'system.date', 'system.datetime', 'system.time')])
+	]
+]]></value>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

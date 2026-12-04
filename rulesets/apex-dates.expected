@@ -1,0 +1,5 @@
+UnusedDateMethodResult 1 force-app/main/default/classes/RenewalSchedule.cls:33
+UnusedDateMethodResult 1 force-app/main/default/classes/RenewalSchedule.cls:39
+UnusedDateMethodResult 1 force-app/main/default/classes/RenewalSchedule.cls:46
+WeekYearInDateFormat 1 force-app/main/default/classes/RenewalSchedule.cls:13
+WeekYearInDateFormat 1 force-app/main/default/classes/RenewalSchedule.cls:4

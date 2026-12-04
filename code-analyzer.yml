@@ -1,0 +1,15 @@
+# Two custom PMD rules for Apex, defined as XPath rules in
+# rulesets/apex-dates.xml: WeekYearInDateFormat and UnusedDateMethodResult.
+engines:
+  pmd:
+    custom_rulesets:
+      - rulesets/apex-dates.xml
+
+# The highest PMD priority gives the severity High. These overrides raise
+# both rules to Critical, the highest severity of Code Analyzer.
+rules:
+  pmd:
+    WeekYearInDateFormat:
+      severity: Critical
+    UnusedDateMethodResult:
+      severity: Critical
