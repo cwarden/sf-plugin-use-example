@@ -7,8 +7,10 @@
 #
 # The default selectors name the engines that both implementations have, the
 # ESLint rules that the port implements ("eslint" alone would also select the
-# ESLint rules that only sf has), and the custom PMD rules of
-# rulesets/apex-dates.xml.  Set SF and FORCE to choose the commands, e.g.
+# ESLint rules that only sf has), the custom PMD rules of
+# rulesets/apex-dates.xml, and the PMD rules of rulesets/sca-extra, selected
+# by the names of their rulesets.  The regex rules of sca-extra are selected
+# by "regex".  Set SF and FORCE to choose the commands, e.g.
 # FORCE="./force --sf".
 
 set -u
@@ -25,7 +27,8 @@ else
 		no-compare-neg-zero no-debugger no-dupe-else-if no-dupe-keys no-empty
 		no-lonely-if no-undef use-isnan @lwc/lwc/no-api-reassignments
 		@lwc/lwc/no-document-query @lwc/lwc/no-inner-html
-		pmd:ApexDates)
+		pmd:ApexDates pmd:ApexBestPracticesRules pmd:ApexCodeStyleRules
+		pmd:ApexDesignRules pmd:ApexDocumentationRules)
 fi
 # Only the project source is analyzed, so that the results folder is not.
 selector_flags=(--workspace force-app)

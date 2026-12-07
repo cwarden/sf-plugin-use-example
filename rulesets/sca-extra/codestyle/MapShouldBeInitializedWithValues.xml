@@ -1,0 +1,60 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Code Style Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex code style and formatting</description>
+	<rule
+		name="MapShouldBeInitializedWithValues"
+		language="apex"
+		message="Map should be initialized with values using map literal syntax instead of creating an empty map and immediately calling put()"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			Maps should be initialized with values directly using the map
+			literal
+			syntax instead of creating an empty map and immediately calling put().
+			This improves readability and reduces unnecessary method calls.
+			
+			Use: new Map &lt; String, String > {'key' = > 'value'}
+			Instead of: new Map &lt; String, String > (); map.put('key', 'value');
+
+			Version: 1.0.1
+		</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					//VariableDeclarationStatements[
+						VariableDeclaration[
+							contains(@Type, 'Map')
+							and NewMapInitExpression[not(MapEntryNode)]
+							and VariableExpression
+						]
+						and (
+							let $varName := VariableDeclaration/VariableExpression/@Image
+							return following-sibling::ExpressionStatement[1]//MethodCallExpression[
+								@MethodName = 'put'
+								and ReferenceExpression[1]/@Image = $varName
+							]
+						)
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: Empty map followed by put()
+			Map<String, String> map = new Map<String, String>();
+			map.put('key', 'value');
+			
+			// Valid: Initialize with values directly
+			Map<String, String> map = new Map<String, String> {'key' => 'value'};
+			]]>
+		</example>
+	</rule>
+</ruleset>

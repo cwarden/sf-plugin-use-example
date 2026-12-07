@@ -1,9 +1,113 @@
 # Two custom PMD rules for Apex, defined as XPath rules in
 # rulesets/apex-dates.xml: WeekYearInDateFormat and UnusedDateMethodResult.
+#
+# The rulesets in rulesets/sca-extra and the regex rules below come from
+# https://github.com/starch-uk/sca-extra at commit
+# e457516f605fe669608af55d1f00fa2ed7aa09fe (MIT License, see
+# rulesets/sca-extra/LICENSE.md).
 engines:
   pmd:
     custom_rulesets:
       - rulesets/apex-dates.xml
+      - rulesets/sca-extra/bestpractices/FinalVariablesMustBeFinal.xml
+      - rulesets/sca-extra/bestpractices/RegexPatternsMustBeStaticFinal.xml
+      - rulesets/sca-extra/bestpractices/StaticMethodsMustBeStatic.xml
+      - rulesets/sca-extra/bestpractices/StaticVariablesMustBeFinalAndScreamingSnakeCase.xml
+      - rulesets/sca-extra/bestpractices/TestClassIsParallel.xml
+      - rulesets/sca-extra/codestyle/AvoidMagicNumbers.xml
+      - rulesets/sca-extra/codestyle/AvoidOneLinerMethods.xml
+      - rulesets/sca-extra/codestyle/InnerClassesMustBeOneWord.xml
+      - rulesets/sca-extra/codestyle/MapShouldBeInitializedWithValues.xml
+      - rulesets/sca-extra/codestyle/MultipleStringContainsCalls.xml
+      - rulesets/sca-extra/codestyle/NoMethodCallsAsArguments.xml
+      - rulesets/sca-extra/codestyle/NoMethodCallsInConditionals.xml
+      - rulesets/sca-extra/codestyle/NoSingleLetterVariableNames.xml
+      - rulesets/sca-extra/codestyle/PreferBuilderPatternChaining.xml
+      - rulesets/sca-extra/codestyle/PreferConcatenationOverStringJoinWithEmpty.xml
+      - rulesets/sca-extra/codestyle/PreferMethodCallsInLoopConditions.xml
+      - rulesets/sca-extra/codestyle/PreferNullCoalescingOverTernary.xml
+      - rulesets/sca-extra/codestyle/PreferSafeNavigationOperator.xml
+      - rulesets/sca-extra/codestyle/PreferStringJoinOverConcatenation.xml
+      - rulesets/sca-extra/codestyle/PreferStringJoinOverMultipleNewlines.xml
+      - rulesets/sca-extra/codestyle/PreferStringJoinWithSeparatorOverEmpty.xml
+      - rulesets/sca-extra/codestyle/SingleArgumentMustBeSingleLine.xml
+      - rulesets/sca-extra/codestyle/VariablesMustNotShareNamesWithClasses.xml
+      - rulesets/sca-extra/design/AvoidLowValueWrapperMethods.xml
+      - rulesets/sca-extra/design/AvoidTrivialPropertyGetters.xml
+      - rulesets/sca-extra/design/ClassesMustHaveMethods.xml
+      - rulesets/sca-extra/design/CombineNestedIfStatements.xml
+      - rulesets/sca-extra/design/DmlInLoopAcrossMethods.xml
+      - rulesets/sca-extra/design/EnumMinimumValues.xml
+      - rulesets/sca-extra/design/InnerClassesCannotBeStatic.xml
+      - rulesets/sca-extra/design/InnerClassesCannotHaveStaticMembers.xml
+      - rulesets/sca-extra/design/NoCustomParameterObjects.xml
+      - rulesets/sca-extra/design/NoInterfacesEndingWithCallback.xml
+      - rulesets/sca-extra/design/NoParameterClasses.xml
+      - rulesets/sca-extra/design/NoThisOutsideConstructors.xml
+      - rulesets/sca-extra/design/NoUnnecessaryAttributeVariables.xml
+      - rulesets/sca-extra/design/NoUnnecessaryReturnVariables.xml
+      - rulesets/sca-extra/design/PreferPropertySyntaxOverGetterMethods.xml
+      - rulesets/sca-extra/design/PreferSwitchOverIfElseChains.xml
+      - rulesets/sca-extra/design/SingleParameterMustBeSingleLine.xml
+      - rulesets/sca-extra/design/UnusedVariableNotReturnedOrPassed.xml
+      - rulesets/sca-extra/documentation/ExceptionDocumentationRequired.xml
+      - rulesets/sca-extra/documentation/MethodsRequireExampleTag.xml
+      - rulesets/sca-extra/documentation/ProhibitAuthorSinceVersionTags.xml
+      - rulesets/sca-extra/documentation/SingleLineDocumentationFormat.xml
+      - rulesets/sca-extra/documentation/ValidGroupTagValues.xml
+  regex:
+    custom_rules:
+      NoConsecutiveBlankLines:
+        regex: /\n\s*\n\s*\n/g
+        file_extensions: ['.apex', '.cls', '.trigger']
+        description:
+          'Prevents two or more consecutive blank lines in Apex code.
+          Code should have at most one blank line between statements,
+          methods, or other code elements.'
+        violation_message:
+          'Two or more consecutive blank lines are not allowed. Use at
+          most one blank line between statements.'
+        severity: 'Moderate'
+        tags: ['CodeStyle', 'Recommended']
+      ProhibitSuppressWarnings:
+        regex: /@SuppressWarnings\([^)]*\)|\/\/\s*NOPMD/gi
+        file_extensions: ['.apex', '.cls', '.trigger']
+        description:
+          'Prohibits the use of @SuppressWarnings annotations and
+          NOPMD comments in Apex code. Suppressions hide code quality
+          issues; prefer fixing the underlying problems or improving
+          rules instead.'
+        violation_message:
+          'Suppression of warnings is not allowed. Fix the underlying
+          issue or improve the rule instead of suppressing violations.'
+        severity: 'High'
+        tags: ['CodeStyle', 'Recommended']
+      NoLongLines:
+        regex: /.{81,}/gm
+        file_extensions: ['.apex', '.cls', '.trigger']
+        description:
+          'Enforces a maximum line length of 80 characters. Lines
+          longer than 80 characters reduce readability and make code
+          harder to review. Use shorter class, attribute, method, and
+          variable names to improve readability.'
+        violation_message:
+          'Line exceeds 80 characters. Use shorter class, attribute,
+          method, and variable names to improve readability.'
+        severity: 'Moderate'
+        tags: ['CodeStyle', 'Recommended']
+      ProhibitPrettierIgnore:
+        regex: /\/\/\s*prettier-ignore/gi
+        file_extensions: ['.apex', '.cls', '.trigger']
+        description:
+          'Prohibits the use of prettier-ignore comments in Apex code.
+          Code should be formatted consistently without exceptions.
+          Using prettier-ignore comments undermines code formatting
+          standards and makes the codebase less maintainable.'
+        violation_message:
+          'Prettier-ignore comments are not allowed. Code should be
+          formatted consistently without exceptions.'
+        severity: 'Moderate'
+        tags: ['CodeStyle', 'Recommended']
 
 # The highest PMD priority gives the severity High. These overrides raise
 # both rules to Critical, the highest severity of Code Analyzer.

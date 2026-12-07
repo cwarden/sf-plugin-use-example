@@ -1,0 +1,114 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Documentation Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex documentation standards</description>
+	<rule
+		name="SingleLineDocumentationFormat"
+		language="apex"
+		message="ApexDoc comments must be properly formatted: single-line comments need spaces after /** and before */, multi-line comments should only be used when necessary"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			Single-line ApexDoc comments must be formatted with
+			spaces: /** comment
+			*/ not /**comment*/. Multi-line ApexDoc comments should only be used
+			when the content genuinely requires multiple lines. This ensures
+			consistent formatting and prevents unnecessary multi-line comments for
+			simple documentation.
+
+			Version: 1.0.1
+		</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					//FormalComment[
+						starts-with(@Image, '/**')
+						and ends-with(@Image, '*/')
+						and (
+							(
+								@BeginLine = @EndLine
+								and (
+									not(starts-with(substring-after(@Image, '/**'), ' '))
+									or not(ends-with(substring-before(@Image, '*/'), ' '))
+								)
+							)
+							or (
+								@BeginLine != @EndLine
+								and contains(@Image, ' * ')
+								and not(contains(substring-after(@Image, ' * '), ' * '))
+							)
+						)
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: Missing spaces in single-line comment
+			/**comment*/
+			public void method() {
+			}
+			
+			// Violation: Missing space after /**
+			/**comment */
+			public void method() {
+			}
+			
+			// Violation: Missing space before */
+			/** comment*/
+			public void method() {
+			}
+			
+			// Valid: Properly formatted single-line comment
+			/** Comment */
+			public void method() {
+			}
+			
+			// Valid: Multi-line comment when needed
+			/**
+			 * Longer comment that requires
+			 * multiple lines to explain
+			 * complex functionality.
+			 */
+			public void method() {
+			}
+			]]>
+		</example>
+		<example>
+			<![CDATA[
+			// Valid: Single-line with proper spacing
+			/** Returns the account name */
+			public String getName() {
+				return name;
+			}
+			
+			// Valid: Multi-line for complex documentation
+			/**
+			 * Processes the account with validation.
+			 * This method performs multiple checks
+			 * and updates the account status.
+			 */
+			public void processAccount(Account acc) {
+				// ...
+			}
+			
+			// Valid: Multi-line with parameters
+			/**
+			 * Calculates the total value.
+			 * @param items List of items to calculate
+			 * @return Total value as Decimal
+			 */
+			public Decimal calculateTotal(List<Item> items) {
+				// ...
+			}
+			]]>
+		</example>
+	</rule>
+</ruleset>

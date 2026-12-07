@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Code Style Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex code style and formatting</description>
+	<rule
+		name="PreferMethodCallsInLoopConditions"
+		language="apex"
+		message="Prefer using method calls directly in loop conditions rather than testing inside the loop with a break statement"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			Method calls should be used directly in loop conditionals rather
+			than testing inside the loop with a break statement. This makes
+			the loop condition explicit and improves readability. Applies to
+			both while and do-while loops.
+			
+			Use: while (hasMore()) { ... }
+			Instead of: while (true) { if (!hasMore()) { break; } ... }
+			
+			Use: do { ... } while (hasMore());
+			Instead of: do { if (!hasMore()) { break; } ... } while (true);
+
+			Version: 1.1.0
+		</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					//(WhileLoopStatement | DoLoopStatement)[
+						StandardCondition/LiteralExpression[@Boolean = true()]
+						and BlockStatement//IfBlockStatement[BlockStatement//BreakStatement and StandardCondition//MethodCallExpression]
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: while(true) with break inside
+			while (true) {
+				if (!hasMore()) {
+					break;
+				}
+				processItem();
+			}
+			
+			// Violation: do-while(true) with break inside
+			do {
+				if (!hasMore()) {
+					break;
+				}
+				processItem();
+			} while (true);
+			
+			// Valid: Use method call in loop condition
+			while (hasMore()) {
+				processItem();
+			}
+			
+			// Valid: Use method call in do-while condition
+			do {
+				processItem();
+			} while (hasMore());
+			]]>
+		</example>
+	</rule>
+</ruleset>

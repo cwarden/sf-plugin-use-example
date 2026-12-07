@@ -1,0 +1,109 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Documentation Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex documentation standards</description>
+	<rule
+		name="ExceptionDocumentationRequired"
+		language="apex"
+		message="Methods that throw exceptions must document them with @throws tags in their ApexDoc comments"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			Methods that contain throw statements must document the exceptions
+			they
+			throw using @throws tags in their ApexDoc comments. This rule checks
+			methods that have ApexDoc comments but are missing the required @throws
+			documentation for exceptions they throw. Proper exception documentation
+			helps developers understand what exceptions a method can throw and when.
+
+			Version: 1.0.1
+		</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					//Method[
+						FormalComment[starts-with(@Image, '/**') and not(contains(@Image, '@throws'))]
+						and exists(.//ThrowStatement)
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: Method throws exception but no @throws documentation
+			/**
+			 * Processes the account.
+			 */
+			public void processAccount(Account acc) {
+				if (acc == null) {
+					throw new IllegalArgumentException('Account cannot be null');
+				}
+			}
+			
+			// Violation: Multiple exceptions thrown but not documented
+			/**
+			 * Validates and processes data.
+			 */
+			public void processData(String data) {
+				if (data == null) {
+					throw new IllegalArgumentException('Data cannot be null');
+				}
+				if (data.length() == 0) {
+					throw new ValidationException('Data cannot be empty');
+				}
+			}
+			
+			// Valid: Method with @throws documentation
+			/**
+			 * Processes the account.
+			 * @throws IllegalArgumentException if account is null
+			 */
+			public void processAccount(Account acc) {
+				if (acc == null) {
+					throw new IllegalArgumentException('Account cannot be null');
+				}
+			}
+			
+			// Valid: Multiple exceptions documented
+			/**
+			 * Validates and processes data.
+			 * @throws IllegalArgumentException if data is null
+			 * @throws ValidationException if data is empty
+			 */
+			public void processData(String data) {
+				if (data == null) {
+					throw new IllegalArgumentException('Data cannot be null');
+				}
+				if (data.length() == 0) {
+					throw new ValidationException('Data cannot be empty');
+				}
+			}
+			]]>
+		</example>
+		<example>
+			<![CDATA[
+			// Valid: Method without ApexDoc comment (not flagged)
+			public void processAccount(Account acc) {
+				if (acc == null) {
+					throw new IllegalArgumentException('Account cannot be null');
+				}
+			}
+			
+			// Valid: Method with ApexDoc but no throw statements (not flagged)
+			/**
+			 * Processes the account.
+			 */
+			public void processAccount(Account acc) {
+				// No exceptions thrown
+			}
+			]]>
+		</example>
+	</rule>
+</ruleset>

@@ -1,0 +1,61 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Code Style Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex code style and formatting</description>
+	<rule
+		name="PreferBuilderPatternChaining"
+		language="apex"
+		message="Builder pattern methods should be chained instead of using multiple intermediary variable assignments. Use a final variable with chained method calls"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			When using builder patterns, prefer method chaining over multiple
+			intermediary variable assignments. Use final variables with chained
+			method calls instead of reassigning the same variable multiple times.
+			This follows the builder pattern idiom and improves code clarity.
+
+			Version: 1.0.1
+		</description>
+		<priority>3</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					//AssignmentExpression[
+						@Op = '='
+						and VariableExpression
+						and MethodCallExpression/ReferenceExpression[1]
+						and (
+							let $receiverVar := MethodCallExpression/ReferenceExpression[1]/@Image,
+								$assign := .,
+								$method := ancestor::Method[1]
+							return exists($method//VariableDeclarationStatements[
+								VariableDeclaration/VariableExpression[@Image = $receiverVar]
+								and . << $assign
+							])
+						)
+						and not(ancestor::Method[@Constructor = true()])
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: Multiple assignments to same variable
+			Builder builder = new Builder();
+			builder = builder.setName('test');
+			builder = builder.setValue(5);
+			
+			// Valid: Use method chaining with final variable
+			final Builder builder = new Builder()
+				.setName('test')
+				.setValue(5);
+			]]>
+		</example>
+	</rule>
+</ruleset>

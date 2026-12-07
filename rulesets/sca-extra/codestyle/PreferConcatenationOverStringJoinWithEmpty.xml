@@ -1,0 +1,71 @@
+<?xml version="1.0" ?>
+<ruleset
+	name="Apex Code Style Rules"
+	xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+	<description>Custom rules for Apex code style and formatting</description>
+	<rule
+		name="PreferConcatenationOverStringJoinWithEmpty"
+		language="apex"
+		message="String.join() with an empty separator should be replaced with string concatenation for better readability"
+		class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+	>
+		<description>
+			When using String.join() with an empty string separator, use string
+			concatenation instead for better readability and simplicity.
+			
+			Instead of: String.join('', new List &lt; String > {'a', 'b', 'c'});
+			Use: 'a' + 'b' + 'c';
+
+			Version: 1.0.1
+		</description>
+		<priority>4</priority>
+		<properties>
+			<property name="xpath">
+				<value>
+					<![CDATA[
+					let $isEmptyString := function($expr) {
+						$expr/@String = true()
+							and ($expr/@Image = "''" or $expr/@Image = '""' or string-length($expr/@Image) = 0)
+					}
+					return //MethodCallExpression[
+						@MethodName = 'join'
+						and @FullMethodName = 'String.join'
+						and .//NewListLiteralExpression
+						and (
+							$isEmptyString(./LiteralExpression)
+							or $isEmptyString(./NewListLiteralExpression/following-sibling::LiteralExpression)
+						)
+					]
+					]]>
+				</value>
+			</property>
+		</properties>
+		<example>
+			<![CDATA[
+			// Violation: String.join with empty separator
+			String result = String.join('', new List<String> {'a', 'b', 'c'});
+			String text = String.join('', new List<String> {'Hello', 'World'});
+			
+			// Valid: Use string concatenation
+			String result = 'a' + 'b' + 'c';
+			String text = 'Hello' + 'World';
+			]]>
+		</example>
+		<example>
+			<![CDATA[
+			// Violation: Empty separator with multiple strings
+			String path = String.join('', new List<String> {'/api', '/v1', '/users'});
+			
+			// Valid: Use string concatenation
+			String path = '/api' + '/v1' + '/users';
+			
+			// Valid: String.join with non-empty separator (not flagged)
+			String result = String.join(',', new List<String> {'a', 'b', 'c'});
+			String text = String.join('\n', new List<String> {'line1', 'line2'});
+			]]>
+		</example>
+	</rule>
+</ruleset>
